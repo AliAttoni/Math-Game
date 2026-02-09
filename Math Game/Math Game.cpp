@@ -1,205 +1,228 @@
 #include<iostream>
-#include<cstdlib>
 #include<time.h>
+#include<cstdlib>
 
 using namespace std;
 
-enum Level_Qustion { Easy = 1 , Mid = 2 , Hard = 3 , Mix = 4 };
-enum Operation_type { Add = 1 , Sub = 2 , Mul = 3 , Div = 4 , mix = 5 };
+enum enLevel_Qustions { Easy_Leve = 1 , Mid_Level = 2 , Hard_Level = 3 , Mix_Level };
+enum enOperation_Type { Add = 1 , Sub = 2 , Mul = 3 , Div = 4 , MixOP = 5  };
 
-struct stQustion
+struct stQusiton
 {
-	Operation_type Operation;
-	Level_Qustion LvlQustion;
 	int Number_1 = 0;
 	int Number_2 = 0;
-	int User_Answer;
-	int Right_Answer;
+	enOperation_Type Operation_Type;
+	enLevel_Qustions Level_Qustion;
+	int Right_Answer = 0;
+	int User_Answer = 0;
 };
 
-struct stQuiz {
-	int Number_Of_Qustion = 0;
-	Operation_type Operation ;
-	Level_Qustion LvlQustion;
-	int Numbre_OF_wrong_Answer = 0;
-	int Numbre_OF_Right_Answer = 0;
-	bool Final_Result;
-};
-
-int ReadNumber(string message)
+struct stQuiz
 {
-	int Number = 0;
-	cout << message;
+	stQusiton Qustion[100];
+	int Number_of_Qustion = 0;
+	enOperation_Type Operation_Type;
+	enLevel_Qustions Level_Qustion;
+	int Number_OF_RightAnswer = 0;
+	int Number_OF_WrongAnswer = 0;
+	bool Pass = false;
+};
+
+
+int ReadNumber()
+{
+	int Number;
 	cin >> Number;
 	return Number;
 }
 
-int RandomAcces(int from, int to)
+int ReadHowManyQustion()
 {
-	int Random = rand() % (to - from + 1) + from;
-	return Random;
+	short NumberOfQustion = 0;
+	do {
+		cout << "How many Qustion you want to answer ? ";
+		cin >> NumberOfQustion;
+	} while (NumberOfQustion < 1 || NumberOfQustion > 10);
+	return NumberOfQustion;
 }
 
-void Right_Answer()
+enOperation_Type ReadOp()
 {
-	system("color 2f");
-	cout << "Right answer :)\n";
+	short OP = 0;
+	do {
+		cout << "Enter the Operation you wnat [+]:1 [-]:2 [*]:3 [/]:4 [MIX]:5 ?";
+		cin >> OP;
+	} while (OP < 1 || OP > 5);
+	return enOperation_Type(OP);
 }
 
-string enum_to_char(Operation_type op)
+enLevel_Qustions ReadLevelQustions()
 {
-	string arr_Operation_Type[4] = { "+" , "-" ,"*"  ,"/"};
-	if (op != Operation_type::mix)
-		return arr_Operation_Type[op - 1];
+	short Level = 0;
+	do {
+		cout << "Enter the level Qustion you want : [Easy]:1 [Mid]:2 [Hard]:3 [MixLeve]:4  ?";
+		cin >> Level;
+	} while (Level < 1 || Level > 4);
+	return (enLevel_Qustions)Level;
+}
+
+int RandomNumber(int from , int to )
+{
+	return rand() % (to - from + 1) + from;
+}
+
+string RetrunOperationType(enOperation_Type Operation)
+{
+	string arr_OperationType[5] = { "+","-","*","/","Mix" };
+	return arr_OperationType[Operation-1];
+}
+
+string RetrunLevelQustion(enLevel_Qustions Level)
+{
+	string arr_LevelQustion[4] = { "Easy" , "Mid" , "Hard" , "Mix"};
+	return arr_LevelQustion[Level -1];
+}
+
+int FillNumber(stQuiz Quiz)
+{
+	if (Quiz.Level_Qustion == enLevel_Qustions::Mix_Level)
+		Quiz.Level_Qustion = (enLevel_Qustions)RandomNumber(1, 3);
+
+	if (Quiz.Level_Qustion == enLevel_Qustions::Easy_Leve)
+		return RandomNumber(1, 10);
+
+	else if (Quiz.Level_Qustion == enLevel_Qustions::Mid_Level)
+		return RandomNumber(10, 50);
+
 	else
-		return "mix";
+		return RandomNumber(50, 100);
 }
 
-string enum_to_string(Level_Qustion level)
+double SimpleCalculate(double Number_1, double Number_2 , enOperation_Type Op)
 {
-	string arr_of_level[4] = { "easy" ,"Mid" ,"hard" , "mix" };
-	return arr_of_level[level - 1];
+	if (Op == enOperation_Type::MixOP)
+		return enOperation_Type(RandomNumber(1, 4));
+
+	if (enOperation_Type::Add == Op)
+		return Number_1 + Number_2;
+	else if (Op == enOperation_Type::Sub)
+		return Number_1 - Number_2;
+	else if (Op == enOperation_Type::Mul)
+		return Number_1 * Number_2;
+	else
+		return Number_1 / Number_2;
 }
 
-int Calculate_Right_answer(int Number_1, int Number_2, Operation_type op)
+enOperation_Type OP(enOperation_Type op)
 {
-	if (op == Operation_type::mix)
-		op = (Operation_type)RandomAcces(1, 3);
-
-	if (op == Operation_type::Add)  return Number_1 + Number_2;
-
-	else if (op == Operation_type::Sub) return Number_1 - Number_2;
-
-	else if (op == Operation_type::Mul) return Number_1 * Number_2;
-
-	else return Number_1 / Number_2;
+	if (op == enOperation_Type::MixOP)
+		return (enOperation_Type)RandomNumber(1, 4);
 }
 
-void Wrong_Answer( int Number_1 , int Number_2 , Operation_type op)
+stQusiton FillQustion(stQuiz Quiz)
 {
-	system("color 4f");
-	cout << "Wrong answer :(\n";
-	cout << "the Right answer is : ";
-	cout << Calculate_Right_answer(Number_1, Number_2, op) << endl;
+	stQusiton Qustion;
+	Qustion.Number_1 = FillNumber(Quiz);
+	Qustion.Number_2 = FillNumber(Quiz);
+	Qustion.Level_Qustion = Quiz.Level_Qustion;
+	Qustion.Operation_Type = OP(Quiz.Operation_Type);
+	Qustion.Right_Answer = SimpleCalculate(Qustion.Number_1, Qustion.Number_2, Qustion.Operation_Type);
+	return Qustion;
 }
 
-int RandomNumber(Level_Qustion level)
+void GenerateQustions( stQuiz& Quiz )
 {
-	switch (level)
+	for (int i = 0; i < Quiz.Number_of_Qustion; i++)
 	{
-	case Level_Qustion::Easy:
-		return RandomAcces(1, 10);
-	case Level_Qustion::Mid:
-		return RandomAcces(1, 20);
-	case Level_Qustion::Hard:
-		return RandomAcces(50, 100);
-	default :
-		return RandomAcces(1, 100);
+		Quiz.Qustion[i] = FillQustion(Quiz);
 	}
 }
 
-void PrintInfoQuiz(stQuiz Quiz)
+void TheCompareBetweenUserAnswerandRightAnswer(stQuiz& Quiz , int Number_Qustion )
 {
-	cout << "\n---------------------------------------------\n";
-	cout << "The number of qustion : " << Quiz.Number_Of_Qustion << endl;
-	cout << "The operation type is : " << enum_to_char(Quiz.Operation) << endl;
-	cout << "The level of Qustions is : " << enum_to_string(Quiz.LvlQustion) << endl;
-	cout << "The Number of right answer : " << Quiz.Numbre_OF_Right_Answer << endl;
-	cout << "The Number of wrong answer : " << Quiz.Numbre_OF_wrong_Answer << endl;
-	cout << "\n---------------------------------------------\n";
+	if (Quiz.Qustion[Number_Qustion].User_Answer == Quiz.Qustion[Number_Qustion].Right_Answer)
+	{
+		system("color 2f");
+		cout << "Right Answer :)" << endl;
+		Quiz.Number_OF_RightAnswer++;
+	}
+	else
+	{
+		system("color 4f");
+		cout << "Wrong Answer :(" << endl;
+		cout << "The Right Answer is : " << Quiz.Qustion[Number_Qustion].Right_Answer << endl ;
+		Quiz.Number_OF_WrongAnswer++;
+	}
 }
 
-void clearScren()
+void ReadUserAnswer(stQuiz& Quiz)
+{
+	for (int i = 0; i < Quiz.Number_of_Qustion; i++)
+	{
+		cout << Quiz.Qustion[i].Number_1 << endl;
+		cout << Quiz.Qustion[i].Number_2 << "\t" << RetrunOperationType(Quiz.Qustion[i].Operation_Type) << endl;
+		cout << "--------" << endl;
+		Quiz.Qustion[i].User_Answer = ReadNumber();
+
+		TheCompareBetweenUserAnswerandRightAnswer(Quiz, i);
+	}
+}
+
+void PrintTheResultOFQuiz(stQuiz Quiz)
+{
+	cout << "\n-------------------------------\n";
+	if (Quiz.Number_OF_RightAnswer > Quiz.Number_OF_WrongAnswer) {
+		cout << "\t You are pass \n";
+		system("color 2f");
+	}
+	else
+	{
+		cout << "\tYou are Fail\n";
+		system("color 4f ");
+	}	
+	cout << "\n-------------------------------\n\n";
+
+
+	cout << "-----------------------------------\n";
+	cout << "The Number of Qustions : " << Quiz.Number_of_Qustion << endl;
+	cout << "The Operation Type in Quiz : " << RetrunOperationType(Quiz.Operation_Type) << endl;
+	cout << "The Level Qustion in Quiz : " << RetrunLevelQustion(Quiz.Level_Qustion) << endl;
+	cout << "The Number OF Right Answer is : " << Quiz.Number_OF_RightAnswer << endl;
+	cout << "The Number OF Wrong Answe is : " << Quiz.Number_OF_WrongAnswer << endl;
+	cout << "-----------------------------------\n";
+}
+
+void Play_Game()
+{
+	stQuiz Quiz;
+	Quiz.Number_of_Qustion = ReadHowManyQustion();
+	Quiz.Level_Qustion = ReadLevelQustions();
+	Quiz.Operation_Type = ReadOp();
+
+	GenerateQustions(Quiz);
+	ReadUserAnswer(Quiz);
+	PrintTheResultOFQuiz(Quiz);
+}
+
+void ClearScren()
 {
 	system("color 0f");
 	system("cls");
 }
 
-void PrintFinalResult(stQuiz Quiz)
+void start_Game()
 {
-	if (Quiz.Numbre_OF_Right_Answer > Quiz.Numbre_OF_wrong_Answer)
-	{
-		system("color 2f");
-		cout << "\n---------------------------------------------\n";
-		cout << "\t\tyou are pass :)\n";
-		cout << "\n---------------------------------------------\n";
-	}
-	else
-	{
-		system("color 4f");
-		cout << "\n---------------------------------------------\n";
-		cout << "\t\tyou are fail \n";
-		cout << "\n---------------------------------------------\n";
-	}
-}
-
-int  OP(int OP) {
-	if ( (Operation_type)OP == Operation_type::mix )
-		return (Operation_type) RandomAcces(1, 3);
-
-	switch (OP)
-	{
-	case Operation_type::Add:
-		return 1;
-	case Operation_type::Sub:
-		return 2;
-	case Operation_type::Mul:
-		return 3;
-	default:
-		return 4;
-	}
-}
-
-void Qustion( stQuiz& quiz)
-{
-	stQustion Qustion;
-	Qustion.Number_1 = RandomNumber(quiz.LvlQustion);
-	Qustion.Number_2 = RandomNumber(quiz.LvlQustion);
-	Qustion.Operation = (Operation_type)OP(quiz.Operation);
-	Qustion.Right_Answer = Calculate_Right_answer(Qustion.Number_1, Qustion.Number_2, Qustion.Operation);
-	cout << Qustion.Number_1 << endl;
-	cout << Qustion.Number_2 << " " << enum_to_char(Qustion.Operation) << endl;
-	cout << "--------" << endl;
-	Qustion.User_Answer = ReadNumber("");
-	if (Qustion.User_Answer == Qustion.Right_Answer) 
-	{
-		quiz.Numbre_OF_Right_Answer++;
-		Right_Answer();
-	}
-	else {
-		quiz.Numbre_OF_wrong_Answer++;
-		Wrong_Answer(Qustion.Number_1, Qustion.Number_2, Qustion.Operation);
-	}
-		
-}
-
-void Quiz()
-{
-	stQuiz Quiz;
-	Quiz.Number_Of_Qustion = ReadNumber("How Many Qustion you want to answer ? ");
-
-	Quiz.Operation = (Operation_type)ReadNumber("Enter the Operation type you wnat : [+]1 [-]2 [*]3 [/]4 Mix[5]  ? ");
-
-	Quiz.LvlQustion = (Level_Qustion)ReadNumber("Level Quistion you want : [1]Easy [2]Mid [3]Hard [4]Mix :");
-
-	for (int i = 1; i <= Quiz.Number_Of_Qustion; i++)
-	{
-		cout << "[" << i << "/" << Quiz.Number_Of_Qustion << "]" << endl;
-		Qustion(Quiz);
-	}
-	PrintFinalResult(Quiz);
-	PrintInfoQuiz(Quiz);
+	char PlayAgin = 'Y';
+	do {
+		ClearScren();
+		Play_Game();
+		cout << "Do you want to Play Agin ? [Y/N] ";
+		cin >> PlayAgin;
+	} while (toupper(PlayAgin)== 'Y');
 }
 
 int main()
 {
 	srand((unsigned)time(NULL));
-	char Game_ON = 'Y';
-	do {
-		clearScren();
-		Quiz();
-		cout << "Enter if you want to play againg [Y/N] : ";
-		cin >> Game_ON;
-		Game_ON = toupper(Game_ON);
-	} while (Game_ON == 'Y');
+	start_Game();
 }

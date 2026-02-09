@@ -21,7 +21,7 @@
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{a4256a1f-f129-468b-a1ef-91e3fd69372f}</ProjectGuid>
+    <ProjectGuid>{0faaa20a-7c8c-48db-b701-0dbd12bd11d6}</ProjectGuid>
     <RootNamespace>MathGame</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
